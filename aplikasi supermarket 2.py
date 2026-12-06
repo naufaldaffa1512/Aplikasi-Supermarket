@@ -32,6 +32,7 @@ def lihat_barang():
             'mie goreng': {
                 'stok': 30,
                 'harga': 4000
+
             },
             'garam': {
                 'stok': 50,
@@ -61,7 +62,8 @@ def keranjang(daftar_barang):
         if barang_dibeli not in daftar_barang:
             print('Maaf, nama barang tidak tersedia.')
             continue
-    
+            
+        input_jumlah = True
         while input_jumlah:
             jumlah_barang_dibeli = int(input("\nMasukkan jumlah barang yang ingin dibeli: "))
         
@@ -90,7 +92,9 @@ def keranjang(daftar_barang):
         
         milih_lagi = input("\nApakah Anda ingin membeli barang lain? (y/n): ").lower()
         if milih_lagi != 'y':
-            milih_barang = False   
+            milih_barang = False
+            
+    return keranjang_belanja
 
 def halaman_utama():
     print("\nSelamat datang di aplikasi supermarket!")
@@ -98,9 +102,6 @@ def halaman_utama():
     daftar_barang = lihat_barang()
     keranjang(daftar_barang)
     
-
-
-
 
 def main():
     if login():
