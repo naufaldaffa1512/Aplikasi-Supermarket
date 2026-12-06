@@ -96,12 +96,21 @@ def keranjang(daftar_barang):
             
     return keranjang_belanja
 
+def hitung_total(keranjang_belanja, daftar_barang):
+    total_harga = 0
+    for nama, jumlah in keranjang_belanja.items():
+        harga_barang = daftar_barang[nama]['harga']
+        total_harga += harga_barang * jumlah
+    
+    print(f"\nTotal harga belanjaan Anda adalah: Rp{total_harga:,}")
+    return total_harga
+
 def halaman_utama():
     print("\nSelamat datang di aplikasi supermarket!")
     
     daftar_barang = lihat_barang()
-    keranjang(daftar_barang)
-    
+    keranjang_belanja = keranjang(daftar_barang)
+    total = hitung_total(keranjang_belanja, daftar_barang)
 
 def main():
     if login():
