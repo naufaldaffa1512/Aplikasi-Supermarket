@@ -1,10 +1,11 @@
+# Fungsi Login
 def login():
     akun_customer ={
     "dapul123": "password123",
     "leon s. kurniawan": "hateumbrella123"
     }
 
-    kesempatan_login = 2
+    kesempatan_login = 2  # Batas percobaan login
     percobaan_login = 0
 
     while percobaan_login <= kesempatan_login:
@@ -13,12 +14,12 @@ def login():
     
         if input_login not in akun_customer:
             print('Maaf, nama akun tidak ditemukan.')
-            percobaan_login += 1
+            percobaan_login += 1  # Meningkatkan jumlah percobaan login
     
         else:
             if input_password != akun_customer[input_login]:
                 print('Maaf, password salah.')
-                percobaan_login += 1
+                percobaan_login += 1  # Meningkatkan jumlah percobaan login
         
             else: 
                 return True
@@ -27,6 +28,7 @@ def login():
         print('\nMaaf, percobaan login anda habis.')
         return False
 
+# Fungsi Lihat Barang
 def lihat_barang():
     daftar_barang = {
             'mie goreng': {
@@ -51,6 +53,7 @@ def lihat_barang():
         print(f"{nama.title():<15} {detail['stok']:<8} Rp{detail['harga']:,}")
     return daftar_barang    
 
+# Fungsi Keranjang Belanja
 def keranjang(daftar_barang):
     keranjang_belanja = {}
     milih_barang = True
@@ -96,6 +99,7 @@ def keranjang(daftar_barang):
             
     return keranjang_belanja
 
+# Fungsi Hitung Total
 def hitung_total(keranjang_belanja, daftar_barang):
     total_harga = 0
     for nama, jumlah in keranjang_belanja.items():
@@ -105,6 +109,7 @@ def hitung_total(keranjang_belanja, daftar_barang):
     print(f"\nTotal harga belanjaan Anda adalah: Rp{total_harga:,}")
     return total_harga
 
+# Fungsi Halaman Utama
 def halaman_utama():
     print("\nSelamat datang di aplikasi supermarket!")
     
@@ -115,7 +120,6 @@ def halaman_utama():
 def main():
     if login():
         halaman_utama()
-
 
 if __name__ == "__main__":
     main()
