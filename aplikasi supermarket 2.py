@@ -6,7 +6,7 @@ def akses_akun():
         ).lower()
 
         if kepunyaan_akun == "ya":
-            print("Silakan masuk ke akun Anda.")
+            print("\nSilakan masuk ke akun Anda.")
 
             if login():
                 return True
@@ -16,7 +16,7 @@ def akses_akun():
         elif kepunyaan_akun == "tidak":
             registrasi()
 
-            print("\nSilakan login dengan akun baru Anda.")
+            print("Silakan login dengan akun baru Anda.")
 
             if login():
                 return True
@@ -68,28 +68,21 @@ def registrasi():
 
 # Fungsi Lihat Barang
 def lihat_barang():
-    daftar_barang = {
-            'mie goreng': {
-                'stok': 30,
-                'harga': 4000
-
-            },
-            'garam': {
-                'stok': 50,
-                'harga': 3000
-            },
-            'telor': {
-                'stok': 80,
-                'harga': 27000
+    with open('database barang.txt', 'r') as file:
+        daftar_barang = {}
+        for line in file:
+            nama_barang, stok, harga = line.strip().split(': ')
+            daftar_barang[nama_barang] = {
+                'stok': int(stok),
+                'harga': int(harga),
             }
-        }
 
     print(f"{'Nama Barang':<15} {'Stok':<8} {'Harga':<10}")
     print("-" * 35)
-    
+        
     for nama, detail in daftar_barang.items():
         print(f"{nama.title():<15} {detail['stok']:<8} Rp{detail['harga']:,}")
-    return daftar_barang    
+    return daftar_barang
 
 # Fungsi Keranjang Belanja
 def keranjang(daftar_barang):
