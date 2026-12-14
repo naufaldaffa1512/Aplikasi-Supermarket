@@ -57,9 +57,20 @@ def login():
 
 
 def registrasi():
+    with open('Akun Nasabah.txt', 'r') as file:
+            akun_customer = {}
+    
+            for line in file:
+                username, password = line.strip().split(': ')
+                akun_customer[username] = password
+    
     username = input("Masukkan nama akun baru: ")
     password = input("Masukkan password baru: ")
-
+    
+    while username in akun_customer:
+        print("Maaf, nama akun sudah digunakan. Silakan pilih nama akun lain.")
+        username = input("Masukkan nama akun baru: ")
+    
     with open('Akun Nasabah.txt', 'a') as file:
         file.write(f"{username}: {password}\n")
 
@@ -97,25 +108,27 @@ def keranjang(daftar_barang):
             print('Maaf, nama barang tidak tersedia.')
             continue
             
-        input_jumlah = True
-        while input_jumlah:
+        while True:
             jumlah_barang_dibeli = int(input("\nMasukkan jumlah barang yang ingin dibeli: "))
         
             if jumlah_barang_dibeli <= 0:
                 print('Maaf, jumlah barang yang dibeli tidak valid.')
                 continue
-            elif jumlah_barang_dibeli <= daftar_barang[barang_dibeli]['stok']:
+            elif jumlah_barang_dibeli + keranjang_belanja.get(barang_dibeli, 0) <= daftar_barang[barang_dibeli]['stok']:
                 if barang_dibeli in keranjang_belanja:
                     keranjang_belanja[barang_dibeli] += jumlah_barang_dibeli
                 else:
                     keranjang_belanja[barang_dibeli] = jumlah_barang_dibeli
-            
-                daftar_barang[barang_dibeli]['stok'] -= jumlah_barang_dibeli
-                input_jumlah = False
+                
+                break
             else:
                 print('Maaf, stok barang tidak mencukupi.')
             
                 ubah_jumlah = input("Apakah Anda ingin mengubah jumlah pembelian? (y/n): ").lower()
+                
+                while ubah_jumlah not in ['y', 'n']:
+                    ubah_jumlah = input("Pilihan tidak valid. Apakah Anda ingin mengubah jumlah pembelian? (y/n): ").lower()
+                
                 if ubah_jumlah == 'y':
                     continue
                 else:
@@ -127,12 +140,13 @@ def keranjang(daftar_barang):
         milih_lagi = input("\nApakah Anda ingin membeli barang lain? (y/n): ").lower()
         if milih_lagi != 'y':
             milih_barang = False
-            
+        
     return keranjang_belanja
 
 # Fungsi Hitung Total
 def hitung_total(keranjang_belanja, daftar_barang):
     total_harga = 0
+    
     for nama, jumlah in keranjang_belanja.items():
         harga_barang = daftar_barang[nama]['harga']
         total_harga += harga_barang * jumlah
@@ -140,13 +154,23 @@ def hitung_total(keranjang_belanja, daftar_barang):
     print(f"\nTotal harga belanjaan Anda adalah: Rp{total_harga:,}")
     return total_harga
 
+def update_stok(keranjang_belanja, daftar_barang):
+    for nama, jumlah in keranjang_belanja.items():
+        daftar_barang[nama]['stok'] -= jumlah
+
+    with open('database barang.txt', 'w') as file:
+        for nama, detail in daftar_barang.items():
+            file.write(f"{nama}: {detail['stok']}: {detail['harga']}\n")
+
+
 # Fungsi Halaman Utama
 def halaman_utama():
     print("\nSelamat datang di aplikasi supermarket!")
     
     daftar_barang = lihat_barang()
     keranjang_belanja = keranjang(daftar_barang)
-    total = hitung_total(keranjang_belanja, daftar_barang)
+    hitung_total(keranjang_belanja, daftar_barang)
+    update_stok(keranjang_belanja, daftar_barang)
 
 def main():
     punya_akun = akses_akun()
