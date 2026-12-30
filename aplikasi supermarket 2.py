@@ -162,6 +162,51 @@ def update_stok(keranjang_belanja, daftar_barang):
         for nama, detail in daftar_barang.items():
             file.write(f"{nama}: {detail['stok']}: {detail['harga']}\n")
 
+def e_wallet(total_harga):
+    print('Anda memilih E-Wallet sebagai metode pembayaran.')
+    with open('e-wallet.txt', 'r') as file:
+            for line in file: 
+                saldo = int(line)
+        
+    saldo_akhir = saldo - total_harga
+    
+    print(saldo_akhir)
+    
+    print(saldo)
+
+def transfer_bank(total_harga):
+    print('Anda memilih Transfer Bank sebagai metode pembayaran.')
+    with open('bank.txt', 'r') as file:
+        for line in file:
+            saldo = int(line)
+        print(f'Saldo bank anda: {saldo}')
+
+def COD(total_harga):
+    print('Anda memilih COD (Cash on Delivery) sebagai metode pembayaran.')
+    # Tambahkan logika untuk pembayaran COD di sini
+
+def pembayaran(total_harga):
+    while True:
+        cara_bayar = input(
+                'Masukkan cara pembayaran: '
+                '\nA. E-Wallet\n'
+                'B. Transfer Bank\n'
+                'C. COD (Cash on Delivery)\n'
+                '\nPilih salah satu (A/B/C): '
+            ).lower()
+            
+        if cara_bayar == 'a':
+            e_wallet(total_harga)
+            break
+        elif cara_bayar == 'b':
+            transfer_bank(total_harga)
+            break
+        elif cara_bayar == 'c':
+            COD(total_harga)
+            break
+        else:
+            print('Pilihan tidak valid. Silakan pilih A, B, atau C.')
+            continue
 
 # Fungsi Halaman Utama
 def halaman_utama():
@@ -169,8 +214,9 @@ def halaman_utama():
     
     daftar_barang = lihat_barang()
     keranjang_belanja = keranjang(daftar_barang)
-    hitung_total(keranjang_belanja, daftar_barang)
+    total_harga = hitung_total(keranjang_belanja, daftar_barang)
     update_stok(keranjang_belanja, daftar_barang)
+    pembayaran(total_harga)
 
 def main():
     punya_akun = akses_akun()

@@ -1,3 +1,3 @@
-mie goreng: 10: 3500
-masako: 30: 2000
-garam: 40: 5000
+mie goreng: 47: 3500
+masako: 61: 2000
+garam: 47: 5000
