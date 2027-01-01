@@ -186,31 +186,127 @@ def update_stok(keranjang_belanja, daftar_barang):
 
 
 # ========================
-# Fungsi Pembayaran
+# Fungsi Proses Bayar (Dipakai Bareng E-Wallet & Bank)
+# ========================
+def proses_bayar(total_harga, nama_layanan, nama_file, jenis_ganti):
+    print(f'\nAnda memilih {nama_layanan} sebagai metode pembayaran.')
+    with open(nama_file, 'r') as file:
+        for line in file:
+            data = line.strip().split(': ')
+            saldo = int(data[0])
+            pin_tersimpan = data[1]
+
+    while True:
+        if saldo < total_harga:
+            print(f'Saldo {nama_layanan} Anda ({saldo}) tidak mencukupi (total: {total_harga}).')
+            pilihan = input(
+                f'\n1. Top up saldo {nama_layanan}'
+                f'\n2. Ganti {jenis_ganti} lain'
+                '\n3. Ganti cara pembayaran'
+                '\nPilih (1/2/3): '
+            )
+
+            if pilihan == '1':
+                jumlah_top_up = int(input('\nMasukkan jumlah top up: '))
+                saldo += jumlah_top_up
+                with open(nama_file, 'w') as file:
+                    file.write(f'{saldo}: {pin_tersimpan}')
+                print(f'Saldo {nama_layanan} berhasil ditambahkan. Saldo saat ini: {saldo}')
+            elif pilihan == '2':
+                return 'ganti'
+            elif pilihan == '3':
+                return 'metode'
+            else:
+                print('Pilihan tidak valid. Silakan pilih 1, 2, atau 3.')
+        else:
+            percobaan = 3
+            while percobaan > 0:
+                pin_input = input(f'\nMasukkan PIN 6 digit {nama_layanan} untuk konfirmasi: ')
+                if len(pin_input) != 6 or not pin_input.isdigit():
+                    print('PIN harus berupa 6 digit angka.')
+                elif pin_input == pin_tersimpan:
+                    saldo_akhir = saldo - total_harga
+                    print(f'Pembayaran berhasil! Saldo {nama_layanan} Anda setelah pembayaran: {saldo_akhir}')
+                    print('Terimakasih telah berbelanja di supermarket kami!')
+                    with open(nama_file, 'w') as file:
+                        file.write(f'{saldo_akhir}: {pin_tersimpan}')
+                    return 'berhasil'
+                else:
+                    percobaan -= 1
+                    if percobaan > 0:
+                        print(f'PIN salah! Sisa percobaan: {percobaan}')
+                    else:
+                        print('PIN salah 3 kali. Transaksi dibatalkan.')
+                        return 'ganti'
+
+
+# ========================
+# Fungsi E-Wallet
 # ========================
 def e_wallet(total_harga):
-    print('Anda memilih E-Wallet sebagai metode pembayaran.\n')
-    with open('e-wallet.txt', 'r') as file:
-        for line in file: 
-            saldo = int(line)
-        
-    saldo_akhir = saldo - total_harga
-    
-    print(f'Saldo E-Wallet Anda setelah pembayaran: {saldo_akhir}')
-    print('Terimakasih telah berbelanja di supermarket kami!')
-    with open('e-wallet.txt', 'w') as file:
-        file.write(f'{saldo_akhir}')
+    while True:
+        print('\nAnda memilih E-Wallet sebagai metode pembayaran.')
+        pilihan = input(
+            'Pilih E-Wallet yang ingin digunakan:'
+            '\n1. OVO'
+            '\n2. Gopay'
+            '\n3. Dana'
+            '\n4. Kembali ke pilihan cara pembayaran'
+            '\nPilih (1/2/3/4): '
+        )
+
+        if pilihan == '1':
+            hasil = proses_bayar(total_harga, 'OVO', 'ovo.txt', 'E-Wallet')
+        elif pilihan == '2':
+            hasil = proses_bayar(total_harga, 'Gopay', 'gopay.txt', 'E-Wallet')
+        elif pilihan == '3':
+            hasil = proses_bayar(total_harga, 'Dana', 'dana.txt', 'E-Wallet')
+        elif pilihan == '4':
+            return False
+        else:
+            print('Pilihan tidak valid. Silakan pilih 1, 2, 3, atau 4.')
+            continue
+
+        if hasil == 'berhasil':
+            return True
+        elif hasil == 'metode':
+            return False
 
 
 # ========================
 # Fungsi Transfer Bank
 # ========================
 def transfer_bank(total_harga):
-    print('Anda memilih Transfer Bank sebagai metode pembayaran.')
-    with open('bank.txt', 'r') as file:
-        for line in file:
-            saldo = int(line)
-        print(f'Saldo bank anda: {saldo}')
+    while True:
+        print('\nAnda memilih Transfer Bank sebagai metode pembayaran.')
+        pilihan = input(
+            'Pilih bank yang ingin digunakan:'
+            '\n1. BCA'
+            '\n2. Mandiri'
+            '\n3. BRI'
+            '\n4. BNI'
+            '\n5. Kembali ke pilihan cara pembayaran'
+            '\nPilih (1/2/3/4/5): '
+        )
+
+        if pilihan == '1':
+            hasil = proses_bayar(total_harga, 'BCA', 'bca.txt', 'bank')
+        elif pilihan == '2':
+            hasil = proses_bayar(total_harga, 'Mandiri', 'mandiri.txt', 'bank')
+        elif pilihan == '3':
+            hasil = proses_bayar(total_harga, 'BRI', 'bri.txt', 'bank')
+        elif pilihan == '4':
+            hasil = proses_bayar(total_harga, 'BNI', 'bni.txt', 'bank')
+        elif pilihan == '5':
+            return False
+        else:
+            print('Pilihan tidak valid. Silakan pilih 1, 2, 3, 4, atau 5.')
+            continue
+
+        if hasil == 'berhasil':
+            return True
+        elif hasil == 'metode':
+            return False
 
 
 # ========================
@@ -219,45 +315,20 @@ def transfer_bank(total_harga):
 def pembayaran(total_harga):
     while True:
         cara_bayar = input(
-            'Masukkan cara pembayaran: '
-            '\nA. E-Wallet\n'
-            'B. Transfer Bank\n'
-            'C. COD (Cash on Delivery)\n'
-            '\nPilih salah satu (A/B/C): '
+            '\nMasukkan cara pembayaran: '
+            '\nA. E-Wallet'
+            '\nB. Transfer Bank'
+            '\nPilih salah satu (A/B): '
         ).lower()
 
         if cara_bayar == 'a':
-            with open('e-wallet.txt', 'r') as file:
-                for line in file:
-                    saldo = int(line)
-
-            while True:
-                if saldo < total_harga:
-                    print('Saldo E-Wallet Anda tidak mencukupi untuk melakukan pembayaran.')
-                    pilihan = input(
-                        '\n1. Top up saldo\n'
-                        '2. Ganti cara pembayaran\n'
-                        'Pilih (1/2): '
-                    )
-
-                    if pilihan == '1':
-                        jumlah_top_up = int(input('\nMasukkan jumlah top up: '))
-                        saldo += jumlah_top_up
-                        with open('e-wallet.txt', 'w') as file:
-                            file.write(f'{saldo}')
-                        print(f'Saldo E-Wallet Anda berhasil ditambahkan. Saldo saat ini: {saldo}')
-                    elif pilihan == '2':
-                        break
-                    else:
-                        print('Pilihan tidak valid. Silakan pilih 1 atau 2.')
-                else:
-                    e_wallet(total_harga)
-                    return
+            if e_wallet(total_harga):
+                return
         elif cara_bayar == 'b':
-            transfer_bank(total_harga)
-            return
+            if transfer_bank(total_harga):
+                return
         else:
-            print('Pilihan tidak valid. Silakan pilih A, B, atau C.')
+            print('Pilihan tidak valid. Silakan pilih A atau B.')
 
 
 # ========================
