@@ -1,4 +1,6 @@
+# =========================
 # Fungsi Akses Akun
+# =========================
 def akses_akun():
     while True:
         kepunyaan_akun = input(
@@ -26,6 +28,10 @@ def akses_akun():
         else:
             print("Pilihan tidak valid. Silakan jawab ya atau tidak.")
 
+
+# ========================
+# Fungsi Login Akun
+# ========================
 def login():
     with open('Akun Nasabah.txt', 'r') as file:
         akun_customer = {}
@@ -56,6 +62,9 @@ def login():
     return False
 
 
+# ========================
+# Fungsi Registrasi Akun
+# ========================
 def registrasi():
     with open('Akun Nasabah.txt', 'r') as file:
             akun_customer = {}
@@ -77,7 +86,10 @@ def registrasi():
     print("Akun berhasil dibuat!")
     return True
 
+
+# =======================
 # Fungsi Lihat Barang
+# =======================
 def lihat_barang():
     with open('database barang.txt', 'r') as file:
         daftar_barang = {}
@@ -95,7 +107,10 @@ def lihat_barang():
         print(f"{nama.title():<15} {detail['stok']:<8} Rp{detail['harga']:,}")
     return daftar_barang
 
+
+# ========================
 # Fungsi Keranjang Belanja
+# ========================
 def keranjang(daftar_barang):
     keranjang_belanja = {}
     milih_barang = True
@@ -143,7 +158,10 @@ def keranjang(daftar_barang):
         
     return keranjang_belanja
 
+
+# ========================
 # Fungsi Hitung Total
+# ========================
 def hitung_total(keranjang_belanja, daftar_barang):
     total_harga = 0
     
@@ -154,6 +172,10 @@ def hitung_total(keranjang_belanja, daftar_barang):
     print(f"\nTotal harga belanjaan Anda adalah: Rp{total_harga:,}")
     return total_harga
 
+
+# ========================
+# Fungsi Update Stok
+# ========================
 def update_stok(keranjang_belanja, daftar_barang):
     for nama, jumlah in keranjang_belanja.items():
         daftar_barang[nama]['stok'] -= jumlah
@@ -162,18 +184,27 @@ def update_stok(keranjang_belanja, daftar_barang):
         for nama, detail in daftar_barang.items():
             file.write(f"{nama}: {detail['stok']}: {detail['harga']}\n")
 
+
+# ========================
+# Fungsi Pembayaran
+# ========================
 def e_wallet(total_harga):
-    print('Anda memilih E-Wallet sebagai metode pembayaran.')
+    print('Anda memilih E-Wallet sebagai metode pembayaran.\n')
     with open('e-wallet.txt', 'r') as file:
-            for line in file: 
-                saldo = int(line)
+        for line in file: 
+            saldo = int(line)
         
     saldo_akhir = saldo - total_harga
     
-    print(saldo_akhir)
-    
-    print(saldo)
+    print(f'Saldo E-Wallet Anda setelah pembayaran: {saldo_akhir}')
+    print('Terimakasih telah berbelanja di supermarket kami!')
+    with open('e-wallet.txt', 'w') as file:
+        file.write(f'{saldo_akhir}')
 
+
+# ========================
+# Fungsi Transfer Bank
+# ========================
 def transfer_bank(total_harga):
     print('Anda memilih Transfer Bank sebagai metode pembayaran.')
     with open('bank.txt', 'r') as file:
@@ -181,34 +212,57 @@ def transfer_bank(total_harga):
             saldo = int(line)
         print(f'Saldo bank anda: {saldo}')
 
-def COD(total_harga):
-    print('Anda memilih COD (Cash on Delivery) sebagai metode pembayaran.')
-    # Tambahkan logika untuk pembayaran COD di sini
 
+# ========================
+# Fungsi Pembayaran
+# ========================
 def pembayaran(total_harga):
     while True:
         cara_bayar = input(
-                'Masukkan cara pembayaran: '
-                '\nA. E-Wallet\n'
-                'B. Transfer Bank\n'
-                'C. COD (Cash on Delivery)\n'
-                '\nPilih salah satu (A/B/C): '
-            ).lower()
-            
+            'Masukkan cara pembayaran: '
+            '\nA. E-Wallet\n'
+            'B. Transfer Bank\n'
+            'C. COD (Cash on Delivery)\n'
+            '\nPilih salah satu (A/B/C): '
+        ).lower()
+
         if cara_bayar == 'a':
-            e_wallet(total_harga)
-            break
+            with open('e-wallet.txt', 'r') as file:
+                for line in file:
+                    saldo = int(line)
+
+            while True:
+                if saldo < total_harga:
+                    print('Saldo E-Wallet Anda tidak mencukupi untuk melakukan pembayaran.')
+                    pilihan = input(
+                        '\n1. Top up saldo\n'
+                        '2. Ganti cara pembayaran\n'
+                        'Pilih (1/2): '
+                    )
+
+                    if pilihan == '1':
+                        jumlah_top_up = int(input('\nMasukkan jumlah top up: '))
+                        saldo += jumlah_top_up
+                        with open('e-wallet.txt', 'w') as file:
+                            file.write(f'{saldo}')
+                        print(f'Saldo E-Wallet Anda berhasil ditambahkan. Saldo saat ini: {saldo}')
+                    elif pilihan == '2':
+                        break
+                    else:
+                        print('Pilihan tidak valid. Silakan pilih 1 atau 2.')
+                else:
+                    e_wallet(total_harga)
+                    return
         elif cara_bayar == 'b':
             transfer_bank(total_harga)
-            break
-        elif cara_bayar == 'c':
-            COD(total_harga)
-            break
+            return
         else:
             print('Pilihan tidak valid. Silakan pilih A, B, atau C.')
-            continue
 
+
+# ========================
 # Fungsi Halaman Utama
+# ========================
 def halaman_utama():
     print("\nSelamat datang di aplikasi supermarket!")
     
@@ -218,6 +272,10 @@ def halaman_utama():
     update_stok(keranjang_belanja, daftar_barang)
     pembayaran(total_harga)
 
+
+# =======================
+# Fungsi Main
+# =======================
 def main():
     punya_akun = akses_akun()
     if punya_akun:
